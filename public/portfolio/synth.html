@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>LinkedIn Beats — Corporate Sampler</title>
+<style id="portfolio-style">
+html,body{margin:0;background:#0a0a0b;color:#f2eee6;color-scheme:dark}body{overflow-x:hidden}
+.syn-page{min-height:0!important;padding-top:0!important}.syn-page main{padding-top:0!important}
+.syn-banner,.syn-listening,.syn-boot{display:none!important}
+.syn-page .syn-machine{margin-top:0!important}.syn-page .syn-finish{margin-bottom:0!important}
+#embed-status{padding:40px;font:14px/1.6 monospace}#embed-status a{color:inherit}
+</style></head><body><div id="embed-status" role="status">Preparing the sampler… <a href="/synth/" target="_blank" rel="noopener">Open synth ↗</a></div><div id="root"></div>
+<script type="module">
+// Isolated portfolio view of the current built synth. No duplicate audio engine.
+const allowed=new Set(['https://look-serious.com','https://www.look-serious.com']);
+const parentOrigin=(()=>{try{return new URL(document.referrer).origin}catch{return ''}})();
+const notify=(type,extra={})=>{if(parent!==window&&allowed.has(parentOrigin))parent.postMessage({source:'lb-synth-embed',type,...extra},parentOrigin)};
+let focus,visible=false,lastHeight=0,ready=false;
+function pause(){focus?.claim('portfolio');document.querySelectorAll('audio,video').forEach(v=>v.pause())}
+addEventListener('message',e=>{if(e.source!==parent||!allowed.has(e.origin)||e.data?.source!=='lb-portfolio')return;if(e.data.type==='pause'){visible=false;pause()}else if(e.data.type==='visible')visible=true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+function report(){const height=Math.ceil(Math.max(document.body.scrollHeight,document.querySelector('#root')?.getBoundingClientRect().height||0));if(height!==lastHeight&&height>100){lastHeight=height;notify('height',{height})}if(!ready&&document.querySelector('.syn-machine')&&!document.querySelector('.syn-boot')){ready=true;document.querySelector('#embed-status').hidden=true;notify('ready')}}
+try{
+ const pageURL=new URL('/synth/',location.origin),response=await fetch(pageURL);if(!response.ok)throw Error('Synth unavailable');
+ const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+ const entry=doc.querySelector('script[type="module"][src*="/assets/synth-"]');if(!entry)throw Error('Synth entry unavailable');
+ const entryURL=new URL(entry.getAttribute('src'),pageURL);
+ const styles=[...doc.querySelectorAll('link[rel="stylesheet"]')].filter(l=>l.getAttribute('href').includes('/assets/synth-'));
+ await Promise.all(styles.map(l=>new Promise(resolve=>{const link=document.createElement('link');link.rel='stylesheet';link.href=new URL(l.getAttribute('href'),pageURL);link.onload=resolve;link.onerror=resolve;document.head.insertBefore(link,document.querySelector('#portfolio-style'))})));
+ const entryCode=await(await fetch(entryURL)).text(),audioPath=entryCode.match(/from["']([^"']*audio-focus[^"']*)["']/)?.[1];
+ if(audioPath){const m=await import(new URL(audioPath,entryURL).href);focus={claim:m.claimAudio||m.c,listen:m.onAudioFocus||m.o};focus.listen('portfolio',()=>{notify('playing');if(!visible)pause()})}
+ await import(entryURL.href);
+ const observer=new MutationObserver(report);observer.observe(document.querySelector('#root'),{childList:true,subtree:true});
+ new ResizeObserver(report).observe(document.body);report();
+}catch(error){document.querySelector('#embed-status').innerHTML='The sampler could not load. <a href="/synth/" target="_blank" rel="noopener">Open the synth ↗</a>';notify('error')}
+</script></body></html>
