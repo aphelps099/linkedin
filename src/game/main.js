@@ -259,7 +259,7 @@ requestAnimationFrame(loop);
 
 // Installable, and playable with no signal. Production only, so the dev server never serves a stale build.
 // The worker takes over after this first load, so the page tells it what it already fetched.
-if ('serviceWorker' in navigator && import.meta.env.PROD) addEventListener('load', async () => {
+if ('serviceWorker' in navigator && import.meta.env.PROD && !new URLSearchParams(location.search).has('portfolio')) addEventListener('load', async () => {
   try {
     await navigator.serviceWorker.register('sw.js');
     const reg = await navigator.serviceWorker.ready;
@@ -277,6 +277,7 @@ window.SYN = {
   keys:G.keys, press(k, down) { src.kb[k] = down; sync(); },
   set hook(f) { hook = f; }, get hook() { return hook; },
   warp:debug.warp, go, pause,
+  suspend() { clearKeys(); if(G.mode==='title'||G.mode==='end'){Score.pause();return} G.paused=true; Score.pause(); $('paused').hidden=false; $('zP').textContent='Your career will wait.'; },
 };
 
 }

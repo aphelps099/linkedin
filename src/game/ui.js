@@ -10,7 +10,7 @@ export const pen = makePen(ctx);
 
 // Integer device pixels per unit, as large as fits. The screen element takes the canvas's exact
 // size, so the DOM overlays always line up with it.
-const MIN_H = 180, MAX_H = 330;
+const MIN_H = new URLSearchParams(location.search).has('portfolio') ? 120 : 180, MAX_H = 330;
 export function fit() {
   const dpr = Math.min(4, window.devicePixelRatio || 1), r = view.getBoundingClientRect();
   if (r.width < 8 || r.height < 8) return;
