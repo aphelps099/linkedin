@@ -12,7 +12,7 @@ export const pen = makePen(ctx);
 // size, so the DOM overlays always line up with it.
 const MIN_H = new URLSearchParams(location.search).has('portfolio') ? 120 : 180, MAX_H = 330;
 export function fit() {
-  const dpr = Math.min(4, window.devicePixelRatio || 1), r = view.getBoundingClientRect();
+  const dpr = Math.min(4, window.devicePixelRatio || 1), r = new URLSearchParams(location.search).has('portfolio') ? {width:view.clientWidth,height:view.clientHeight} : view.getBoundingClientRect();
   if (r.width < 8 || r.height < 8) return;
   const S = Math.max(1, Math.min(Math.floor(r.width * dpr / G.W), Math.floor(r.height * dpr / MIN_H)));
   const H = Math.max(120, Math.min(MAX_H, Math.floor(r.height * dpr / S)));
